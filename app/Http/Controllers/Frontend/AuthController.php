@@ -19,8 +19,24 @@ class AuthController extends Controller
     {
         return view('auth.login');
     }
+    private function googleConfigured(): bool
+    {
+        $id = (string) config('services.google.client_id');
+        $secret = (string) config('services.google.client_secret');
+        $redirect = (string) config('services.google.redirect');
+
+        if (blank($id) || blank($secret) || blank($redirect)) {
+            return false;
+        }
+
+        $placeholders = ['your_google_client_id', 'your_google_client_secret', 'http://127.0.0.1:8000/auth/google/callback'];
+        return !in_array($id, $placeholders, true)
+            && !in_array($secret, $placeholders, true)
+            && !in_array($redirect, $placeholders, true);
+    }
+
     public function redirect(){
-        if (blank(config('services.google.client_id')) || blank(config('services.google.client_secret')) || blank(config('services.google.redirect'))) {
+        if (! $this->googleConfigured()) {
             return redirect()->route('login')->withErrors([
                 'email' => 'Google sign-in is not configured yet. Please use email/password login.',
             ]);
@@ -33,7 +49,7 @@ class AuthController extends Controller
  */
 public function callback(Request $request)
 {
-    if (blank(config('services.google.client_id')) || blank(config('services.google.client_secret')) || blank(config('services.google.redirect'))) {
+    if (! $this->googleConfigured()) {
         return redirect()->route('login')->withErrors([
             'email' => 'Google sign-in is not configured yet. Please use email/password login.',
         ]);
