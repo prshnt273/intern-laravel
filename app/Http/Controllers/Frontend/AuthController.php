@@ -20,6 +20,12 @@ class AuthController extends Controller
         return view('auth.login');
     }
     public function redirect(){
+        if (blank(config('services.google.client_id')) || blank(config('services.google.client_secret')) || blank(config('services.google.redirect'))) {
+            return redirect()->route('login')->withErrors([
+                'email' => 'Google sign-in is not configured yet. Please use email/password login.',
+            ]);
+        }
+
         return Socialite::driver('google')->redirect();
     }
     /**
@@ -27,6 +33,12 @@ class AuthController extends Controller
  */
 public function callback(Request $request)
 {
+    if (blank(config('services.google.client_id')) || blank(config('services.google.client_secret')) || blank(config('services.google.redirect'))) {
+        return redirect()->route('login')->withErrors([
+            'email' => 'Google sign-in is not configured yet. Please use email/password login.',
+        ]);
+    }
+
     $googleUser = Socialite::driver('google')->user();
 
     $user = User::where(

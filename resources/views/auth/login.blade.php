@@ -53,7 +53,8 @@
                         class="w-full flex justify-center py-3 px-4 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition duration-150">
                         Sign In
                     </button>
-                    <div class="relative my-6">
+                    @if (filled(config('services.google.client_id')) && filled(config('services.google.client_secret')) && filled(config('services.google.redirect')))
+                        <div class="relative my-6">
     <div class="absolute inset-0 flex items-center">
         <div class="w-full border-t border-gray-300"></div>
     </div>
@@ -81,6 +82,7 @@
 
     <span>Continue with Google</span>
 </a>
+                    @endif
 
                     <p class="text-center text-sm text-gray-600">
                         Don't have an account?
