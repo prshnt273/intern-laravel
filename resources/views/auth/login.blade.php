@@ -53,7 +53,19 @@
                         class="w-full flex justify-center py-3 px-4 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition duration-150">
                         Sign In
                     </button>
-                    @if (filled(config('services.google.client_id')) && filled(config('services.google.client_secret')) && filled(config('services.google.redirect')))
+                    @php
+                        $googleId = (string) config('services.google.client_id');
+                        $googleSecret = (string) config('services.google.client_secret');
+                        $googleRedirect = (string) config('services.google.redirect');
+                        $googlePlaceholders = ['your_google_client_id', 'your_google_client_secret', 'http://127.0.0.1:8000/auth/google/callback'];
+                        $googleReady = filled($googleId)
+                            && filled($googleSecret)
+                            && filled($googleRedirect)
+                            && ! in_array($googleId, $googlePlaceholders, true)
+                            && ! in_array($googleSecret, $googlePlaceholders, true)
+                            && ! in_array($googleRedirect, $googlePlaceholders, true);
+                    @endphp
+                    @if ($googleReady)
                         <div class="relative my-6">
     <div class="absolute inset-0 flex items-center">
         <div class="w-full border-t border-gray-300"></div>
