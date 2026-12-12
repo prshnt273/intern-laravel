@@ -27,8 +27,9 @@ RUN apt-get update \
         libfreetype6-dev \
         libicu-dev \
         libonig-dev \
+        libpq-dev \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
-    && docker-php-ext-install -j$(nproc) pdo pdo_mysql mbstring zip bcmath gd intl \
+    && docker-php-ext-install -j$(nproc) pdo pdo_mysql pdo_pgsql pgsql mbstring zip bcmath gd intl \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 

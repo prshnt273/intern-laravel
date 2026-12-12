@@ -1,3 +1,9 @@
+databases:
+  - name: intern-laravel-db
+    plan: free
+    databaseName: intern_laravel
+    user: intern_laravel_user
+
 services:
   - type: web
     name: baishak10-team1
@@ -26,14 +32,24 @@ services:
       - key: QUEUE_CONNECTION
         value: sync
       - key: DB_CONNECTION
-        value: mysql
+        value: pgsql
       - key: DB_HOST
-        sync: false
+        fromDatabase:
+          name: intern-laravel-db
+          property: host
       - key: DB_PORT
-        value: "3306"
+        fromDatabase:
+          name: intern-laravel-db
+          property: port
       - key: DB_DATABASE
-        sync: false
+        fromDatabase:
+          name: intern-laravel-db
+          property: database
       - key: DB_USERNAME
-        sync: false
+        fromDatabase:
+          name: intern-laravel-db
+          property: user
       - key: DB_PASSWORD
-        sync: false
+        fromDatabase:
+          name: intern-laravel-db
+          property: password
