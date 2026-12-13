@@ -2,6 +2,7 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\SuperAdmin\Auth\Register;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -29,7 +30,7 @@ class SuperAdminPanelProvider extends PanelProvider
             ->authGuard('super_admin')
             ->brandName('Super Admin')
             ->login()
-            ->registration()
+            ->registration(Register::class)
             ->passwordReset()
             ->profile()
             ->colors([
@@ -38,8 +39,7 @@ class SuperAdminPanelProvider extends PanelProvider
             ->navigationGroups([
                 'System Management',
             ])
-
-          ->discoverResources(in: app_path('Filament/SuperAdmin/Resources'), for: 'App\Filament\SuperAdmin\Resources')
+            ->discoverResources(in: app_path('Filament/SuperAdmin/Resources'), for: 'App\Filament\SuperAdmin\Resources')
             ->discoverPages(in: app_path('Filament/SuperAdmin/Pages'), for: 'App\Filament\SuperAdmin\Pages')
 
             ->pages([
