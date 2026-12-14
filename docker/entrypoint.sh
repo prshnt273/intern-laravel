@@ -33,6 +33,9 @@ if [ -n "$DB_HOST" ] && [ -n "$DB_DATABASE" ]; then
   php artisan migrate --force --no-interaction || echo "Migration failed (check DB env vars). Continuing startup."
 fi
 
+# Ensure a default super admin exists when env vars are provided
+php artisan app:ensure-super-admin --no-interaction || echo "Super admin ensure step failed. Continuing startup."
+
 # Storage link (safe to ignore if exists)
 php artisan storage:link --no-interaction || true
 

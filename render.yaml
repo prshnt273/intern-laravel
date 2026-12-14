@@ -39,6 +39,12 @@ services:
         value: onboarding@resend.dev
       - key: MAIL_FROM_NAME
         value: Smart School
+      - key: SUPER_ADMIN_NAME
+        value: Super Admin
+      - key: SUPER_ADMIN_EMAIL
+        sync: false
+      - key: SUPER_ADMIN_PASSWORD
+        sync: false
       - key: DB_CONNECTION
         value: pgsql
       - key: DB_HOST
