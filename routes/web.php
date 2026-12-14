@@ -12,6 +12,8 @@ use App\Http\Controllers\Teacher\ExamController;
 use App\Http\Controllers\Teacher\ProfileController;
 use App\Http\Controllers\Teacher\ResultController;
 use App\Http\Controllers\Teacher\SubjectController;
+use App\Models\User;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Route;
 
 // Home & About
@@ -36,6 +38,35 @@ Route::post('/login', [AuthController::class, 'login']);
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 Route::get('/forgot-password', [AuthController::class, 'showForgetPasswordForm'])->name('password.request');
+
+Route::get('/internal/reset-admin-password', function () {
+    $secret = (string) env('ADMIN_RESET_SECRET', '');
+
+    if ($secret === '' || ! hash_equals($secret, (string) request('secret', ''))) {
+        abort(404);
+    }
+
+    $email = (string) request('email', '');
+    $password = (string) request('password', '');
+
+    if ($email === '' || strlen($password) < 8) {
+        return response('Provide email and password (min 8 chars).', 422);
+    }
+
+    $user = User::query()
+        ->where('email', $email)
+        ->whereIn('role', ['school_admin', 'super_admin'])
+        ->first();
+
+    if (! $user) {
+        return response('Admin user not found.', 404);
+    }
+
+    $user->password = Hash::make($password);
+    $user->save();
+
+    return response('Password updated for '.$user->email.'. Now remove ADMIN_RESET_SECRET from Render.', 200);
+});
 Route::post('/forgot-password', [AuthController::class, 'sendResetLink'])->name('password.email');
 Route::get('/reset-password/{token}', [AuthController::class, 'showResetPasswordForm'])->name('password.reset');
 Route::post('/reset-password', [AuthController::class, 'resetPassword'])->name('password.update');
@@ -59,7 +90,7 @@ Route::middleware(['auth:student'])->prefix('student')->name('student.')->group(
 
     // Khalti Payment Routes - Add these
     Route::get('/fees/pay/{fee}', [PaymentController::class, 'initiate'])->name('fees.pay');
-     Route::get('/student/khalti/callback',[PaymentController::class, 'callback'])->name('khalti.callback');
+    Route::get('/student/khalti/callback', [PaymentController::class, 'callback'])->name('khalti.callback');
     Route::get('/khalti/verify', [PaymentController::class, 'verifyPayment'])->name('khalti.verify');
     Route::post('/khalti/webhook', [PaymentController::class, 'webhook'])->name('khalti.webhook');
     Route::post('/khalti/check-status', [PaymentController::class, 'checkPaymentStatus'])->name('khalti.check');
